@@ -7,6 +7,8 @@ import { lastTimerLogQuery } from '@/core/hooks/timer/use-stale-timer-guard';
 import { useStopPastMidnightRun } from '@/core/hooks/timer/use-stop-past-midnight-run';
 import { isRunningTeamsLog } from '@/core/lib/helpers/timer-policy';
 import { timerStatusState } from '@/core/stores/timer/timer';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
+import type { ComponentProps } from 'react';
 
 interface TimerRemindersProps {
 	/** The stop of the app's single timer owner. */
@@ -26,7 +28,7 @@ interface TimerRemindersProps {
  * it runs for, or the run the owner found past midnight. A component of its own, so a status update re-renders it
  * alone.
  */
-export function TimerReminders({ stopTimer, employeeId, runsPastMidnight }: Readonly<TimerRemindersProps>) {
+function TimerRemindersWithTimer({ stopTimer, employeeId, runsPastMidnight }: Readonly<TimerRemindersProps>) {
 	const status = useAtomValue(timerStatusState);
 	// The last log the owner reads for its check: the same query, never run from here
 	const { data: lastLog } = useQuery({ ...lastTimerLogQuery(employeeId), enabled: false });
@@ -38,4 +40,9 @@ export function TimerReminders({ stopTimer, employeeId, runsPastMidnight }: Read
 
 	useTimerReminders({ timerStatus, stopTimer: pastMidnightLog ? stopPastMidnight : stopTimer });
 	return null;
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function TimerReminders(props: ComponentProps<typeof TimerRemindersWithTimer>) {
+	return isWebTimerEnabled() ? <TimerRemindersWithTimer {...props} /> : null;
 }

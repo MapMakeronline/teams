@@ -9,6 +9,7 @@ import { TimerPlanDialogs } from '@/core/components/features/daily-plan/timer-pl
 import { useTranslations } from 'next-intl';
 import { useAtomValue } from 'jotai';
 import { timerSecondsState } from '@/core/stores';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 function TimerCardClock() {
 	const { hours, minutes, seconds, ms_p } = useTimerClock();
@@ -50,4 +51,7 @@ const Timer = () => {
 	);
 };
 
-export default Timer;
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export default function TimerCard() {
+	return isWebTimerEnabled() ? <Timer /> : null;
+}

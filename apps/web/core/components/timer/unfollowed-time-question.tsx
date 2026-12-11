@@ -20,6 +20,7 @@ import {
 	unfollowedTimeQuestion
 } from '@/core/lib/utils/timer/unfollowed-time';
 import { dateFormatOf } from '@/core/lib/utils/workspace-formats';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 /** Keeping the time is the second choice: stopping at the last heartbeat counts nothing the app did not see. */
 const KEEP_CLASS_NAME = buttonVariants({ variant: 'outline', size: 'default' });
@@ -34,7 +35,7 @@ const noQuestionOnTheServer = () => null;
  * It closes on an answer only, here or in another tab, or once the closed-tab delay is reached, when the run is
  * stopped at its last heartbeat as that rule has it (use-stale-timer-guard.ts).
  */
-export function UnfollowedTimeQuestion() {
+function UnfollowedTimeQuestionWithTimer() {
 	const t = useTranslations();
 	const locale = useWorkspaceLocale();
 	const question = useSyncExternalStore(
@@ -84,4 +85,9 @@ export function UnfollowedTimeQuestion() {
 			</AlertDialogContent>
 		</AlertDialog>
 	);
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function UnfollowedTimeQuestion() {
+	return isWebTimerEnabled() ? <UnfollowedTimeQuestionWithTimer /> : null;
 }

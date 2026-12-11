@@ -61,6 +61,7 @@ import { EIssueType, ETaskStatusName, ETaskPriority, ETaskSize } from '@/core/ty
 import { TOrganizationTeamEmployee } from '@/core/types/schemas';
 import { TTask } from '@/core/types/schemas/task/task.schema';
 import { isTaskViewsEnabled } from '@/core/lib/utils/task-views-enabled';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 type Props = {
 	task?: Nullable<TTask>;
@@ -150,7 +151,8 @@ export function TaskInput(props: Props) {
 	const inputRef = useRef<HTMLDivElement>(null);
 	const timerStatus = useAtomValue(timerStatusState);
 	const timerRunningStatus = useMemo(() => {
-		return Boolean(timerStatus?.running);
+		// Locks nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+		return isWebTimerEnabled() && Boolean(timerStatus?.running);
 	}, [timerStatus]);
 
 	const onTaskCreated = useCallback(

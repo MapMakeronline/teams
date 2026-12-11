@@ -10,6 +10,7 @@ import { ChevronDown } from '@/core/components/icons';
 import { TimerSkeleton } from '@/core/components/common/skeleton/timer-skeleton';
 import { AuthUserTaskInputSkeleton } from '@/core/components/common/skeleton/auth-user-task-input-skeleton';
 import { NotInTeamNotice, TrackingOffNotice } from '@/core/components/timer/tracking-off-notice';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 /** The task block is the page's main surface: a larger radius and a two-step shadow, deeper than the member cards. */
 const TASK_BLOCK_ELEVATION =
@@ -93,7 +94,8 @@ export function TaskTimerSection({ isTrackingEnabled }: Readonly<{ isTrackingEna
 	// A timer of this team still running when tracking was turned off keeps its stop control
 	const teamTimerStatus = useAtomValue(teamTimerStatusState);
 	const isTeamTimerRunning = Boolean(teamTimerStatus?.running);
-	const showsTimer = isTrackingEnabled || isTeamTimerRunning;
+	// No timer pane while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+	const showsTimer = isWebTimerEnabled() && (isTrackingEnabled || isTeamTimerRunning);
 	// Where the timer would be, a member whose tracking is turned off reads why
 	const isOwnTrackingOff = useAtomValue(isOwnTrackingOffState);
 	const showsTrackingOff = !showsTimer && isOwnTrackingOff;

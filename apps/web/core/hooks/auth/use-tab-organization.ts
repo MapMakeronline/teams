@@ -14,6 +14,7 @@ import { syncTokenOrganization } from '@/core/lib/auth/token-organization';
 import { queryKeys } from '@/core/query/keys';
 import { activeTeamState, timerStartsInFlightState, timerStatusState } from '@/core/stores';
 import { currentOrganizationState } from '@/core/stores/user/user-organizations';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 /**
  * Another tab switches the cookies without telling this one, and a cookie change fires no event of its own where the
@@ -141,7 +142,8 @@ export function useTabOrganization() {
 		/** The name of this tab's organization, else of its team. */
 		ownOrganizationName: ownOrganizationName || activeTeam?.name || '',
 		/** A run of this tab's timer keeps going in this tab's organization: the tab does not leave it meanwhile. */
-		isTimerRunning: Boolean(timerStatus?.running) || timerStartsInFlight > 0,
+		// Holds nothing back while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+		isTimerRunning: isWebTimerEnabled() && (Boolean(timerStatus?.running) || timerStartsInFlight > 0),
 		canBringOwnOrganizationBack: Boolean(activeTeam),
 		openSharedOrganization,
 		bringOwnOrganizationBack

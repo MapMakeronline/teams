@@ -10,6 +10,8 @@ import { useRecentWork } from '@/core/hooks/timer/use-recent-work';
 import { cn } from '@/core/lib/helpers';
 import type { RecentTask } from '@/core/lib/utils/time-entry-reuse';
 import type { TTask } from '@/core/types/schemas/task/task.schema';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
+import type { ComponentProps } from 'react';
 
 const RECENT_ROW =
 	'flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none transition-colors hover:bg-foreground/[0.04] focus-visible:ring-[3px] focus-visible:ring-ring/25';
@@ -76,7 +78,7 @@ function RecentTaskRow({ recent, onStart }: Readonly<{ recent: RecentTask; onSta
  * A member who tracked nothing lately gets no block at all. While the entries are read the block holds a place, and
  * its height follows what arrives, so the list under it never jumps; a failed read says so and offers to try again.
  */
-export function TimerRecentWork({ onStart }: Readonly<{ onStart: (task: TTask) => void }>) {
+function TimerRecentWorkWithTimer({ onStart }: Readonly<{ onStart: (task: TTask) => void }>) {
 	const t = useTranslations();
 	const { recentTasks, isLoading, isError, retry } = useRecentWork();
 	const title = t('timeEntryActions.recent.TITLE');
@@ -111,4 +113,9 @@ export function TimerRecentWork({ onStart }: Readonly<{ onStart: (task: TTask) =
 			)}
 		</AnimatedHeight>
 	);
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function TimerRecentWork(props: ComponentProps<typeof TimerRecentWorkWithTimer>) {
+	return isWebTimerEnabled() ? <TimerRecentWorkWithTimer {...props} /> : null;
 }

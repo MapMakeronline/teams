@@ -16,6 +16,8 @@ import { useTimerPlanStatus } from '@/core/hooks/timer';
 import { todayKey } from '@/core/lib/utils/daily-plan-editor';
 import { activeTeamRequiresPlanState, activeTeamTaskState } from '@/core/stores';
 import type { TTask } from '@/core/types/schemas/task/task.schema';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
+import type { ComponentProps } from 'react';
 
 type TimerPlanModals = ReturnType<typeof useStartStopTimerHandler>['modals'];
 
@@ -25,7 +27,7 @@ const NO_TASKS: TTask[] = [];
  * The dialogs a timer start may open, the same for every timer. Accepting to plan the task opens today's plan at
  * once with the task joining it, so the person sees it arrive and starts from there.
  */
-export function TimerPlanDialogs({ modals }: Readonly<{ modals: TimerPlanModals }>) {
+function TimerPlanDialogsWithTimer({ modals }: Readonly<{ modals: TimerPlanModals }>) {
 	const t = useTranslations();
 	const { hasPlan } = useTimerPlanStatus();
 	const activeTeamTask = useAtomValue(activeTeamTaskState);
@@ -90,4 +92,9 @@ export function TimerPlanDialogs({ modals }: Readonly<{ modals: TimerPlanModals 
 			)}
 		</>
 	);
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function TimerPlanDialogs(props: ComponentProps<typeof TimerPlanDialogsWithTimer>) {
+	return isWebTimerEnabled() ? <TimerPlanDialogsWithTimer {...props} /> : null;
 }

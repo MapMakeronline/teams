@@ -21,6 +21,7 @@ import { ITimerStatus, IToggleTimerStatusParams } from '@/core/types/interfaces/
 import { TUser } from '@/core/types/schemas';
 import { scopedReadConfig, type ScopedReadOptions } from '../../api-request-scope';
 import { type TimerStartMoveSupport, timerStartMoveSupportOf } from '@/core/lib/utils/timer/timer-start-move';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 // Without these bounds Gauzy counts "today" from the API server's midnight, not the user's.
 // One clock read for both bounds, so a call at midnight cannot span two days.
@@ -82,6 +83,8 @@ class TimerService extends APIService {
 	};
 
 	toggleTimer = async (body: Pick<IToggleTimerStatusParams, 'taskId'>) => {
+		// The desktop app tracks the time: the web app writes no run, and stops or moves none.
+		if (!isWebTimerEnabled()) return this.getTimerStatus();
 		if (GAUZY_API_BASE_SERVER_URL.value) {
 			await this.post('/timesheet/timer/toggle', {
 				source: ETimeLogSource.TEAMS,
@@ -116,6 +119,8 @@ class TimerService extends APIService {
 		/** The labels the entry is filed under (Gauzy #12029); none for an API without them. */
 		labelIds?: string[];
 	}) => {
+		// The desktop app tracks the time: the web app writes no run, and stops or moves none.
+		if (!isWebTimerEnabled()) return this.getTimerStatus();
 		const startedAt = Date.now();
 		const projectField = projectFieldOf(projectId);
 		const notesField = notesFieldOf(description);
@@ -166,6 +171,8 @@ class TimerService extends APIService {
 		taskId?: string | null;
 		organizationTeamId?: string | null;
 	}) => {
+		// The desktop app tracks the time: the web app writes no run, and stops or moves none.
+		if (!isWebTimerEnabled()) return this.getTimerStatus();
 		const taskField = taskId ? { taskId } : {};
 
 		if (GAUZY_API_BASE_SERVER_URL.value) {
@@ -220,6 +227,8 @@ class TimerService extends APIService {
 		 */
 		taskId?: string;
 	}) => {
+		// The desktop app tracks the time: the web app writes no run, and stops or moves none.
+		if (!isWebTimerEnabled()) return this.getTimerStatus();
 		const taskId = runTaskId || getActiveTaskIdCookie();
 		const notesField = notesFieldOf(description);
 		const range = { ...(startedAt ? { startedAt } : {}), ...(stoppedAt ? { stoppedAt } : {}) };
@@ -270,6 +279,8 @@ class TimerService extends APIService {
 		startedAt: Date;
 		reason?: string;
 	}): Promise<{ data: ITimerStatus | undefined }> => {
+		// The desktop app tracks the time: the web app writes no run, and stops or moves none.
+		if (!isWebTimerEnabled()) return this.getTimerStatus();
 		await this.put(this.timerStartMovePath(), { startedAt: startedAt.toISOString(), ...reasonFieldOf(reason) });
 
 		// The move is saved: a status read that fails says nothing of it, and the clock follows the next read
@@ -301,6 +312,8 @@ class TimerService extends APIService {
 	}: {
 		timeLogId?: string;
 	}): Promise<{ data: ITimerStatus | null | undefined }> => {
+		// The desktop app tracks the time: the web app writes no run, and stops or moves none.
+		if (!isWebTimerEnabled()) return this.getTimerStatus();
 		const timeLogField = timeLogId ? { timeLogId } : {};
 
 		if (GAUZY_API_BASE_SERVER_URL.value) {
@@ -353,6 +366,8 @@ class TimerService extends APIService {
 		user?: { employee?: Pick<NonNullable<TUser['employee']>, 'id'> | null } | null;
 		timeLogId?: string;
 	}) => {
+		// The desktop app tracks the time: the web app writes no run, and stops or moves none.
+		if (!isWebTimerEnabled()) return this.getTimerStatus();
 		// Advanced before the request so overlapping syncs never credit the same seconds twice.
 		const now = Date.now();
 		const previous = this.lastTimeSlotSync;
@@ -433,6 +448,8 @@ class TimerService extends APIService {
 		onSending?: (slot: SentTimeSlot) => void;
 		onWritten?: (untilMs: number) => void;
 	}) => {
+		// The desktop app tracks the time: the web app writes no run, and stops or moves none.
+		if (!isWebTimerEnabled()) return this.getTimerStatus();
 		const isDirect = Boolean(GAUZY_API_BASE_SERVER_URL.value);
 		let answered: { data?: ITimerStatus } | undefined;
 		let writeFromMs = fromMs;

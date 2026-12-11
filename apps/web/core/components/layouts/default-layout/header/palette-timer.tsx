@@ -27,13 +27,15 @@ import {
 } from '@/core/lib/utils/timer/palette-timer';
 import { tasksByTeamState, timerStatusState } from '@/core/stores';
 import type { TTask } from '@/core/types/schemas/task/task.schema';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
+import type { ComponentProps } from 'react';
 
 export { usePaletteTimer };
 
 type PaletteTimer = ReturnType<typeof usePaletteTimer>;
 
 /** Mounted beside the palette, not inside it: a start may open the daily plan dialogs after the palette closed. */
-export function PaletteTimerLayer({ timer }: Readonly<{ timer: PaletteTimer }>) {
+function PaletteTimerLayerWithTimer({ timer }: Readonly<{ timer: PaletteTimer }>) {
 	const { request, addTimeModal } = timer;
 
 	return (
@@ -147,7 +149,7 @@ interface PaletteTimerStartResultsProps {
 }
 
 /** The open tasks of the active team that match what was typed, each as a "start the timer on it" entry. */
-export function PaletteTimerStartResults({ search, onStartTimer, className }: Readonly<PaletteTimerStartResultsProps>) {
+function PaletteTimerStartResultsWithTimer({ search, onStartTimer, className }: Readonly<PaletteTimerStartResultsProps>) {
 	const t = useTranslations();
 	const tasks = useAtomValue(tasksByTeamState);
 	const actionLabel = t('commandPalette.commands.startTimer');
@@ -202,4 +204,14 @@ function PaletteTimerStartRow({ task, value, keywords, onStartTimer }: Readonly<
 			{numberLabel && <span className="shrink-0 text-xs text-muted-foreground">{numberLabel}</span>}
 		</CommandItem>
 	);
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function PaletteTimerLayer(props: ComponentProps<typeof PaletteTimerLayerWithTimer>) {
+	return isWebTimerEnabled() ? <PaletteTimerLayerWithTimer {...props} /> : null;
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function PaletteTimerStartResults(props: ComponentProps<typeof PaletteTimerStartResultsWithTimer>) {
+	return isWebTimerEnabled() ? <PaletteTimerStartResultsWithTimer {...props} /> : null;
 }

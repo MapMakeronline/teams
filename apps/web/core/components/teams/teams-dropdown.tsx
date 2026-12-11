@@ -52,6 +52,7 @@ import {
 } from '@/core/lib/utils/team-menu-organizations';
 import { getOrganizationIdCookie } from '@/core/lib/helpers/cookies';
 import { TeamMenuOrganizations, teamImageOf } from './team-menu-organizations';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 const TEAM_SWITCH_BLOCKED_TOAST_ID = 'team-switch-blocked-timer-running';
 const CREATE_BLOCKED_TOAST_ID = 'create-blocked-timer-running';
@@ -73,7 +74,8 @@ export const TeamsDropDown = ({ publicTeam }: { publicTeam?: boolean }) => {
 
 	// Timer running status check - similar to task-input.tsx
 	const timerRunningStatus = useMemo(() => {
-		return Boolean(timerStatus?.running) || Boolean(localTimerStatus?.running);
+		// Locks nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+		return isWebTimerEnabled() && (Boolean(timerStatus?.running) || Boolean(localTimerStatus?.running));
 	}, [localTimerStatus, timerStatus]);
 	const [detailedTask, setDetailedTask] = useAtom(detailedTaskState);
 	const path = usePathname();

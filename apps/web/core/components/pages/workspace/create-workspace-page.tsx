@@ -25,6 +25,7 @@ import { cn } from '@/core/lib/helpers';
 import { MAX_EMAILS_PER_INVITE } from '@/core/lib/validation/invite';
 import { inviteAddressesOf, MAX_WORKSPACE_NAME_LENGTH } from '@/core/lib/validation/workspace';
 import { timerStatusState, workspaceOpeningState } from '@/core/stores';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 const PROFILE_SETTINGS_PATH = '/settings/personal';
 
@@ -70,7 +71,9 @@ export function CreateWorkspacePage() {
 	const isAddressUnconfirmed = user?.isEmailVerified === false;
 	// The new workspace opens signed in: a timer running here would keep counting out of sight (the workspace switch
 	// refuses to change workspaces while it runs, for the same reason)
-	const isTimerRunning = Boolean(useAtomValue(timerStatusState)?.running);
+	const timerRunning = Boolean(useAtomValue(timerStatusState)?.running);
+	// Locks nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+	const isTimerRunning = isWebTimerEnabled() && timerRunning;
 	// A creation sent from an earlier visit of this page is still running: it outlives the page, so this form waits too
 	const isWorkspaceOpening = useAtomValue(workspaceOpeningState);
 	const creation = useCreateWorkspace();

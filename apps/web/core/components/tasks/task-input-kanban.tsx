@@ -45,6 +45,7 @@ import {
 	type TaskCardVoiceValues
 } from '@/core/hooks/tasks/use-task-voice-fill';
 import { useFocusRefOnMount } from '@/core/hooks/common/use-focus-on-mount';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 type Props = {
 	task?: Nullable<TTask>;
@@ -99,7 +100,8 @@ export function TaskInputKanban(props: Props) {
 	const inputRef = useRef<HTMLDivElement>(null);
 	const timerStatus = useAtomValue(timerStatusState);
 	const timerRunningStatus = useMemo(() => {
-		return Boolean(timerStatus?.running);
+		// Locks nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+		return isWebTimerEnabled() && Boolean(timerStatus?.running);
 	}, [timerStatus]);
 
 	const onTaskCreated = useCallback(
@@ -436,7 +438,8 @@ function TaskCard({
 
 	const timerStatus = useAtomValue(timerStatusState);
 	const timerRunningStatus = useMemo(() => {
-		return Boolean(timerStatus?.running);
+		// Locks nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+		return isWebTimerEnabled() && Boolean(timerStatus?.running);
 	}, [timerStatus]);
 	const { loadTaskStatuses } = useTaskStatusesQuery();
 	const { taskPriorities } = useTaskPrioritiesQuery();

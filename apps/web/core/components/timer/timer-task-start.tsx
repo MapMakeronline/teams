@@ -17,6 +17,8 @@ import { timerBillableChoicesState, timerStatusState } from '@/core/stores';
 import { teamTimerStatusState } from '@/core/stores/timer/team-timer-status';
 import type { TTimerStartNotes } from '@/core/stores/timer/timer-start-notes';
 import { ETaskStatusName } from '@/core/types/generics/enums/task';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
+import type { ComponentProps } from 'react';
 
 type TimerPlanModals = ReturnType<typeof useTimerButtonLogic>['modals'];
 
@@ -121,9 +123,14 @@ function TimerTaskStart({ request }: Readonly<{ request: TimerTaskStartRequest }
  * Mounted beside the surface that asks for the start, never inside a menu or a popover that closes: the start may
  * open the daily plan dialogs after it closed.
  */
-export function TimerTaskStartLayer({ request }: Readonly<{ request: TimerTaskStartRequest | null }>) {
+function TimerTaskStartLayerWithTimer({ request }: Readonly<{ request: TimerTaskStartRequest | null }>) {
 	if (!request) {
 		return null;
 	}
 	return <TimerTaskStart key={request.id} request={request} />;
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function TimerTaskStartLayer(props: ComponentProps<typeof TimerTaskStartLayerWithTimer>) {
+	return isWebTimerEnabled() ? <TimerTaskStartLayerWithTimer {...props} /> : null;
 }

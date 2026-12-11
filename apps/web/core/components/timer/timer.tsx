@@ -29,6 +29,8 @@ import { ProgressBar } from '../duplicated-components/_progress-bar';
 import { Tooltip } from '../duplicated-components/tooltip';
 import { IClassName } from '@/core/types/interfaces/common/class-name';
 import { ETimeLogSource } from '@/core/types/generics/enums/timer';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
+import type { ComponentProps } from 'react';
 
 /** The running digits: the only part of a timer that re-renders on the 50ms tick. */
 function RunningClock({ className }: Readonly<{ className?: string }>) {
@@ -181,7 +183,7 @@ function runMenuClassNameOf(compact: boolean) {
 	return clsxm(diameter, 'max-sm:hidden');
 }
 
-export function Timer({ className, showTimerButton = true, compact = false }: IClassName<{ compact?: boolean }>) {
+function TimerWithTimer({ className, showTimerButton = true, compact = false }: IClassName<{ compact?: boolean }>) {
 	const t = useTranslations();
 	const hydrated = useHydrated();
 
@@ -403,7 +405,7 @@ const MIN_TIMER_BREAK_BUTTON = 'flex max-sm:hidden';
 /** The run's menu follows the toggles: from sm up in the pill, the main timer carries it on a phone. */
 const MIN_TIMER_RUN_MENU = 'max-sm:hidden';
 
-export function MinTimerFrame({ className }: IClassName) {
+function MinTimerFrameWithTimer({ className }: IClassName) {
 	const t = useTranslations();
 	const hydrated = useHydrated();
 	const { timerStatus, startTimer, stopTimer } = useTimerView();
@@ -550,4 +552,14 @@ export function TimerRunningSourceIcon({ source }: { source: ETimeLogSource }) {
 		default:
 			return <></>;
 	}
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function Timer(props: ComponentProps<typeof TimerWithTimer>) {
+	return isWebTimerEnabled() ? <TimerWithTimer {...props} /> : null;
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function MinTimerFrame(props: ComponentProps<typeof MinTimerFrameWithTimer>) {
+	return isWebTimerEnabled() ? <MinTimerFrameWithTimer {...props} /> : null;
 }

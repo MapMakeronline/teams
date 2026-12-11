@@ -26,6 +26,7 @@ import CreateTaskModal from '../../tasks/create-task-modal';
 import { InviteFormModal } from '../../teams/invite-form-modal';
 import { CreateTeamModal } from '../../teams/create-team-modal';
 import { CreateProjectModal } from '../../projects/create-project-modal';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 const CREATE_BLOCKED_TOAST_ID = 'create-blocked-timer-running';
 
@@ -49,7 +50,8 @@ export const DefaultCreateAction = ({ publicTeam, className }: DefaultCreateActi
 
 	const timerStatus = useAtomValue(timerStatusState);
 	const timerRunningStatus = useMemo(() => {
-		return Boolean(timerStatus?.running);
+		// Locks nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+		return isWebTimerEnabled() && Boolean(timerStatus?.running);
 	}, [timerStatus]);
 
 	const handleCreateTaskClick = () => {

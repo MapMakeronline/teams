@@ -16,6 +16,7 @@ import { organizationTeamsState, timerStatusState } from '@/core/stores';
 import { useAtomValue } from 'jotai';
 import { useUserQuery } from '@/core/hooks/queries/user-user.query';
 import { useFocusOnMount } from '@/core/hooks/common/use-focus-on-mount';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 /**
  * Create team modal
@@ -36,7 +37,8 @@ export function CreateTeamModal({
 
 	const timerStatus = useAtomValue(timerStatusState);
 	const timerRunningStatus = useMemo(() => {
-		return Boolean(timerStatus?.running);
+		// Locks nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+		return isWebTimerEnabled() && Boolean(timerStatus?.running);
 	}, [timerStatus]);
 	const teams = useAtomValue(organizationTeamsState);
 	const { loading: createOTeamLoading, createOrganizationTeam } = useCreateOrganizationTeam();

@@ -39,6 +39,7 @@ import { commandKeycapClass } from './command';
 import { cn } from '@/core/lib/helpers';
 import { useUserQuery } from '@/core/hooks/queries/user-user.query';
 import { NoOtherWorkspace } from './no-other-workspace';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
 
 const WORKSPACE_SWITCH_BLOCKED_TOAST_ID = 'workspace-switch-blocked-timer-running';
 
@@ -197,7 +198,8 @@ export function WorkspacesSwitcher() {
 	// Timer protection logic - similar to teams-dropdown.tsx
 	const timerStatus = useAtomValue(timerStatusState);
 	const timerRunningStatus = React.useMemo(() => {
-		return Boolean(timerStatus?.running);
+		// Locks nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false).
+		return isWebTimerEnabled() && Boolean(timerStatus?.running);
 	}, [timerStatus]);
 
 	// Determine the actual current workspace with robust fallback logic

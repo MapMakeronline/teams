@@ -5,6 +5,8 @@ import { Button } from '@/core/components/common/button';
 import { TimerPlayIcon, TimerStopIcon } from 'assets/svg';
 import { MouseEventHandler, Ref } from 'react';
 import { useTranslations } from 'next-intl';
+import { isWebTimerEnabled } from '@/core/lib/utils/web-timer-enabled';
+import type { ComponentProps } from 'react';
 
 type Props = {
 	onClick?: MouseEventHandler<HTMLButtonElement>;
@@ -48,7 +50,7 @@ function TimerButtonIcon({ running }: Readonly<{ running: boolean | undefined }>
 	return <TimerPlayIcon className="size-1/2" />;
 }
 
-export function TimerButton({
+function TimerButtonWithTimer({
 	onClick,
 	running,
 	disabled,
@@ -76,4 +78,9 @@ export function TimerButton({
 			<TimerButtonIcon running={running} />
 		</Button>
 	);
+}
+
+/** Nothing while the desktop app alone tracks time (NEXT_PUBLIC_WEB_TIMER=false). */
+export function TimerButton(props: ComponentProps<typeof TimerButtonWithTimer>) {
+	return isWebTimerEnabled() ? <TimerButtonWithTimer {...props} /> : null;
 }
