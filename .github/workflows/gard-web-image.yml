@@ -1,0 +1,70 @@
+# Builds the web app image of this branch (the unchanged upstream Dockerfile) and keeps it as a workflow artifact
+# (docker save, gzip) for a self-hosted server to `docker load`. Nothing is pushed to any registry.
+name: Build web image (artifact)
+
+on:
+  push:
+    branches: [gard/no-web-timer]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+env:
+  DOCKER_BUILD_RECORD_UPLOAD: false
+  DOCKER_BUILD_SUMMARY: false
+
+permissions:
+  contents: read
+
+jobs:
+  web-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo swapoff -a
+          sudo apt clean
+          if [ "$(docker image ls -aq)" ]; then docker rmi $(docker image ls -aq); fi
+          sudo rm -rf /usr/local/share/boost /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          if [ -n "$AGENT_TOOLSDIRECTORY" ]; then sudo rm -rf "$AGENT_TOOLSDIRECTORY"; fi
+          df -h /
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Image tag
+        id: tag
+        run: echo "tag=gard/ever-teams-web:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./.deploy/web/Dockerfile
+          load: true
+          tags: ${{ steps.tag.outputs.tag }}
+          build-args: |
+            NEXT_PUBLIC_BUILD_SHA=${{ github.sha }}
+
+      - name: Save image
+        run: |
+          docker save "${{ steps.tag.outputs.tag }}" | gzip -1 > ever-teams-web.tar.gz
+          ls -lh ever-teams-web.tar.gz
+          echo "${{ steps.tag.outputs.tag }}" > ever-teams-web.tag
+
+      - name: Upload image
+        uses: actions/upload-artifact@v4
+        with:
+          name: ever-teams-web
+          path: |
+            ever-teams-web.tar.gz
+            ever-teams-web.tag
+          retention-days: 5
+          compression-level: 0
